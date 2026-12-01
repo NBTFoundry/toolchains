@@ -52,6 +52,8 @@ variant() {
 NBT_TARGET_ARCH := --target=$TRIPLE $ARCH $2
 NBT_TARGET_CODEGEN := $CODEGEN
 NBT_TARGET_DEFS := $DEFS
+# Optional C and C++ test instrumentation. Trap mode needs no UBSan library.
+NBT_TARGET_ALIGN_CHECK_FLAGS := -fsanitize=alignment -fsanitize-trap=alignment
 EOF
 
     # --- picolibc ---

@@ -41,6 +41,15 @@ Built by NBTFoundry from LLVM and picolibc sources; not an LLVM release.
     `NBT_QNX_LDFLAGS`, `NBT_QNX_LDLIBS`; set `NBT_QNX` to this directory).
 - `share/licenses/`: the licences of everything above.
 
+## Alignment checks
+
+Include the aligned runtime's `target.mk` and add
+`NBT_TARGET_ALIGN_CHECK_FLAGS` to your C and C++ test build. The flags make
+Clang trap at a misaligned dereference or alignment assumption without a
+sanitizer library. The NBT SDK applies them with `NBT_MOD_ALIGN_CHECK=1`.
+Run the instrumented build in a strict-alignment VM to also exercise loads
+and stores in handwritten assembly.
+
 ## Licences
 
 - The tools, compiler-rt, libc++, libc++abi and libunwind: Apache-2.0 WITH
