@@ -6,8 +6,10 @@ A program built for the car links against these stubs: each has the real
 library's SONAME and exports its symbols, but holds no code, so the program
 records what it needs and the car's own library provides it at run time.
 
-  qnx-stubs.py build --lists qnx/stubs --llvm-bin BIN --out DIR
-      writes DIR/lib<name>.so for every qnx/stubs/<soname>.syms
+  qnx-stubs.py build --lists qnx/stubs --llvm-bin BIN --out DIR [--cpu arm|x86]
+      writes DIR/lib<name>.so for every qnx/stubs/<soname>.syms; with
+      several --lists, a later directory's list replaces an earlier one's
+      (qnx/stubs-x86: the original NBT's libraries, where they differ)
 
   qnx-stubs.py extract --readelf llvm-readelf --out qnx/stubs LIB...
       (maintainers, with copies of the car's libraries) rewrites the lists:
@@ -71,29 +73,41 @@ def link_name(soname):
     return m.group(1) if m else soname
 
 
+# Per CPU: the assembler's preamble, a function's body, the symbol type
+# prefix and the target.
+CPUS = {
+    "arm": ([".syntax unified", ".arm", ".text"], "bx lr", "%", "armv7a-none-eabi"),
+    "x86": ([".text"], "ret", "@", "i686-none-elf"),
+}
+
+
 def build(args):
     bin_dir = Path(args.llvm_bin)
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    for syms in sorted(Path(args.lists).glob("*.syms")):
-        soname = syms.name[:-len(".syms")]
-        asm = [".syntax unified", ".arm", ".text"]
+    preamble, body, t, triple = CPUS[args.cpu]
+    lists = {}
+    for d in args.lists:
+        for syms in Path(d).glob("*.syms"):
+            lists[syms.name[:-len(".syms")]] = syms
+    for soname, syms in sorted(lists.items()):
+        asm = list(preamble)
         data = [".data"]
         for line in syms.read_text().splitlines():
             if not line or line.startswith("#"):
                 continue
             f = line.split()
             if f[0] == "F":
-                asm += [f".globl {f[1]}", f".type {f[1]}, %function", f"{f[1]}:", "bx lr"]
+                asm += [f".globl {f[1]}", f".type {f[1]}, {t}function", f"{f[1]}:", body]
             else:
                 size = max(int(f[2]), 1)
-                data += [f".globl {f[1]}", f".type {f[1]}, %object", f".size {f[1]}, {size}",
+                data += [f".globl {f[1]}", f".type {f[1]}, {t}object", f".size {f[1]}, {size}",
                          ".balign 4", f"{f[1]}:", f".zero {size}"]
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "stub.s"
             obj = Path(tmp) / "stub.o"
             src.write_text("\n".join(asm + data) + "\n")
-            subprocess.run([str(bin_dir / "clang"), "--target=armv7a-none-eabi", "-c", str(src), "-o", str(obj)],
+            subprocess.run([str(bin_dir / "clang"), f"--target={triple}", "-c", str(src), "-o", str(obj)],
                            check=True)
             target = out_dir / link_name(soname)
             subprocess.run([str(bin_dir / "ld.lld"), "-shared", "--hash-style=both", "-soname", soname,
@@ -105,7 +119,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
-    b.add_argument("--lists", required=True)
+    b.add_argument("--lists", required=True, action="append")
+    b.add_argument("--cpu", choices=sorted(CPUS), default="arm")
     b.add_argument("--llvm-bin", required=True)
     b.add_argument("--out", required=True)
     e = sub.add_parser("extract")

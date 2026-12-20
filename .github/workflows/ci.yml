@@ -80,6 +80,8 @@ jobs:
       - run: scripts/linux-run.sh scripts/build-qnx.sh out/llvm-linux-x86_64/bin out/runtime-build out/runtime
       # The original NBT's (x86) runtime for modules and guests.
       - run: scripts/linux-run.sh scripts/build-runtime.sh out/llvm-linux-x86_64/bin out/runtime-build-x86 out/runtime-x86 x86
+      # Its QNX 6.5 target.
+      - run: scripts/linux-run.sh scripts/build-qnx.sh out/llvm-linux-x86_64/bin out/runtime-build-x86 out/runtime-x86 x86
       - run: tar -cf runtime.tar -C out runtime runtime-x86
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -154,13 +156,15 @@ jobs:
             esac
           done
       - run: MAKE=${{ matrix.make }} scripts/test-sdk.sh out/toolchain/nbt-toolchain-$(cat VERSION) tests/sdk out/test
-      # The QNX target's probe: built on every host, the same bytes.
+      # The QNX target's probe, ARM and x86: built on every host, the same bytes.
       - run: |
           ${{ matrix.make }} -f tests/qnx/Makefile NBT_TOOLCHAIN="$PWD/out/toolchain/nbt-toolchain-$(cat VERSION)" \
             OUT="$PWD/out/test/qnx"
+          ${{ matrix.make }} -f tests/qnx/Makefile NBT_TOOLCHAIN="$PWD/out/toolchain/nbt-toolchain-$(cat VERSION)" \
+            OUT="$PWD/out/test/qnx-x86" QNX_CPU=x86
           cd out/test
           if command -v sha256sum >/dev/null 2>&1; then sum="sha256sum"; else sum="shasum -a 256"; fi
-          $sum qnx/qnx-probe-bundle | sed 's/ \*/  /' >> payloads.sha256
+          $sum qnx/qnx-probe-bundle qnx-x86/qnx-probe-bundle | sed 's/ \*/  /' >> payloads.sha256
       # The payloads too, to see what differs when they do.
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -172,6 +176,7 @@ jobs:
             out/test/*/*.guest
             out/test/*/*.map
             out/test/qnx/qnx-probe-bundle
+            out/test/qnx-x86/qnx-probe-bundle
           retention-days: 7
 
   identical:

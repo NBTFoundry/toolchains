@@ -12,7 +12,7 @@ ships in every archive as its README.
 It also has a QNX 6.5 target: ordinary programs for the head unit (an
 application that must stay a native QNX program, such as a daemon that loads
 the car's own libraries), built without the QNX SDP and linked at run time
-against the car's libraries.
+against the car's libraries, for both units.
 
 Nothing here comes from QNX: the module and guest runtime only meets QNX
 through the runner, and the QNX target's headers, startup file and link stubs
@@ -33,19 +33,22 @@ trademark of BlackBerry Limited; BMW and NBT are trademarks of BMW AG.
   ARM in two variants (strict alignment and unaligned accesses), for x86
   (`x86`) in one, each with the `target.mk` the SDK compiles with.
 - `qnx/`: the QNX 6.5 target. `include/` the headers (the car's C library
-  and QNX interfaces), `crt/crt1.S` the program entry, `stubs/*.syms` the
-  symbols the car's shared libraries export (names and sizes, for link
-  stubs), `libc/` functions QNX programs normally link statically.
+  and QNX interfaces, ARM and x86), `crt/crt1.S` the program entry,
+  `stubs/*.syms` the symbols NBT Evo's shared libraries export (names and
+  sizes, for link stubs), `stubs-x86/` the original NBT's where they differ,
+  `libc/` functions QNX programs normally link statically.
 - `scripts/build-qnx.sh`: the QNX target (stubs, `crt1.o`, `libnbtqnx.a`,
-  builtins, libc++ over `qnx/include`, OpenSSL's headers, `target.mk`).
+  builtins, libc++ over `qnx/include`, OpenSSL's headers, `target.mk`); `x86`
+  as fourth argument for the original NBT's.
 - `scripts/qnx-stubs.py`: builds the link stubs; `extract` rewrites the
   lists from copies of the car's libraries.
 - `scripts/check-qnx-abi.py` (`make check-qnx-abi QNX_ENV=...`): for
   maintainers with the QNX 6.5 SP1 SDP, compares every layout, constant and
-  prototype of `qnx/include` with the SDP's headers. It must report no
-  difference; no build needs the SDP.
-- `tests/qnx/`: a C++ probe (exceptions, threads, the C library); run it in
-  the SDK's QNX 6.5 VM (`tools/qnx65-vm/run.sh`) or on the car.
+  prototype of `qnx/include` with the SDP's headers, for ARM and x86
+  (`--cpu`). It must report no difference; no build needs the SDP.
+- `tests/qnx/`: a C++ probe (exceptions, threads, the C library), for ARM or
+  x86 (`QNX_CPU=x86`); run it in the SDK's QNX 6.5 VM
+  (`tools/qnx65-vm/run.sh`) or on the car.
 - `scripts/package.py`: one host's archive, reproducibly.
 - `scripts/test-sdk.sh`: builds the SDK's test payloads with a packaged
   toolchain (`tests/sdk`, a submodule pinned to an SDK commit).

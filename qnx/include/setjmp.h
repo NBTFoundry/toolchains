@@ -8,8 +8,12 @@
 
 typedef struct _jmp_buf {
 	union {
+#if defined(__X86__)
+		unsigned int __savearea[13];
+#else
 		unsigned int __savearea[64];
 		_Uint64t __alignment;
+#endif
 	} __jmpbuf_un;
 	int __flg;
 	long __msk[2];

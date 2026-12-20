@@ -4,7 +4,7 @@
 
 For maintainers who have the QNX 6.5 SP1 SDP (it is never needed to build):
 
-  check-qnx-abi.py --llvm-bin BIN --qnx-env ENV.sh [--headers qnx/include]
+  check-qnx-abi.py --llvm-bin BIN --qnx-env ENV.sh [--headers qnx/include] [--cpu arm|x86]
 
 It lists, from our headers, every struct and union (size and each field's
 offset), every scalar typedef (size and signedness), every integer macro and
@@ -25,9 +25,15 @@ import sys
 import tempfile
 from pathlib import Path
 
-TRIPLE = ["--target=armv7a-none-eabi", "-marm", "-march=armv7-a", "-mfpu=vfpv3-d16", "-mfloat-abi=softfp",
-          "-fno-short-enums"]
-DEFS = ["-D__QNXNTO__", "-D__QNX__", "-D__unix__", "-D__ELF__", "-D__ARM__", "-D__LITTLEENDIAN__", "-D_QNX_SOURCE"]
+# Per CPU: our target, our CPU's define and the SDP's compiler (qcc -V).
+CPUS = {
+    "arm": (["--target=armv7a-none-eabi", "-marm", "-march=armv7-a", "-mfpu=vfpv3-d16", "-mfloat-abi=softfp",
+             "-fno-short-enums"], "-D__ARM__", "gcc_ntoarmv7le"),
+    "x86": (["--target=i686-none-elf", "-march=bonnell", "-Xclang", "-fwchar-type=int", "-Xclang",
+             "-fno-signed-wchar"], "-D__X86__", "gcc_ntox86"),
+}
+TRIPLE, _cpu_def, SDP_VARIANT = CPUS["arm"]
+DEFS = ["-D__QNXNTO__", "-D__QNX__", "-D__unix__", "-D__ELF__", _cpu_def, "-D__LITTLEENDIAN__", "-D_QNX_SOURCE"]
 
 
 def headers(root):
@@ -171,7 +177,11 @@ def main():
     p.add_argument("--llvm-bin", required=True)
     p.add_argument("--qnx-env", required=True, help="the SDP's env.sh (qcc on the PATH)")
     p.add_argument("--headers", default=str(Path(__file__).resolve().parents[1] / "qnx" / "include"))
+    p.add_argument("--cpu", choices=sorted(CPUS), default="arm")
     args = p.parse_args()
+    global TRIPLE, SDP_VARIANT
+    TRIPLE, cpu_def, SDP_VARIANT = CPUS[args.cpu]
+    DEFS[DEFS.index(_cpu_def)] = cpu_def
     root = Path(args.headers).resolve()
     clang = str(Path(args.llvm_bin) / "clang")
     sdp_inc = run(["bash", "-c", f'. "{args.qnx_env}" >/dev/null 2>&1; echo "$QNX_TARGET"']).stdout.strip()
@@ -183,7 +193,7 @@ def main():
         ours_cmd = lambda src: [clang] + TRIPLE + DEFS + ["-std=gnu11", "-nostdlibinc", "-isystem", str(root), "-w",
                                                         "-c", str(src), "-o", str(work / "ours.o")]
         sdp_hdrs = [h for h in hdrs if (sdp_root / h).exists()]
-        sdp_cmd = lambda src: ["bash", "-c", f'. "{args.qnx_env}" >/dev/null 2>&1; exec qcc -Vgcc_ntoarmv7le '
+        sdp_cmd = lambda src: ["bash", "-c", f'. "{args.qnx_env}" >/dev/null 2>&1; exec qcc -V{SDP_VARIANT} '
                                              f'-D_QNX_SOURCE -std=gnu99 -w -c "{src}" -o "{work / "sdp.o"}"']
         ours_alive = compile_dropping(ours_cmd, work / "ours.c", hdrs, items)
         ours_vals = read_values(work / "ours.o")

@@ -1,9 +1,95 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* NBT toolchain, QNX 6.5 target: program entry. The loader (ldqnx.so.2)
- * jumps here with the exit function to register in r0 and the arguments on
- * the stack: argc, argv[], NULL, envp[], NULL, auxv[]. This sets up the C
- * library, runs the constructors and calls main(), as the car's own
- * programs start. */
+ * jumps here with the exit function to register in r0 (ARM) or %edx (x86)
+ * and the arguments on the stack: argc, argv[], NULL, envp[], NULL, auxv[].
+ * This sets up the C library, runs the constructors and calls main(), as the
+ * car's own programs start. */
+#if defined(__i386__)
+/* The original NBT (x86). %ebx holds the GOT throughout (calls through the
+ * PLT, the C library's errno), %esi argc's address, %edi argv, %ebp envp;
+ * calls take their arguments from one 16-byte aligned area. */
+	.text
+	.globl	_start
+	.type	_start, @function
+_start:
+	movl	%esp, %esi		/* argc */
+	call	1f
+1:	popl	%ebx
+	addl	$_GLOBAL_OFFSET_TABLE_+(. - 1b), %ebx
+	leal	4(%esi), %edi		/* argv */
+	movl	(%esi), %eax
+	leal	4(%edi,%eax,4), %ecx	/* envp: past argv's NULL */
+	movl	%ecx, %eax
+2:	movl	(%eax), %ebp		/* auxv: past envp's NULL */
+	addl	$4, %eax
+	testl	%ebp, %ebp
+	jnz	2b
+	andl	$-16, %esp
+	subl	$32, %esp
+	movl	%edx, 16(%esp)		/* the loader's exit function */
+	movl	%eax, 12(%esp)
+	movl	%ecx, 8(%esp)
+	movl	%ecx, %ebp
+	movl	%edi, 4(%esp)
+	movl	(%esi), %eax
+	movl	%eax, (%esp)
+	call	_init_libc@PLT		/* (argc, argv, envp, auxv, exit function) */
+	leal	__preinit_array_start@GOTOFF(%ebx), %eax
+	movl	%eax, (%esp)
+	leal	__preinit_array_end@GOTOFF(%ebx), %eax
+	movl	%eax, 4(%esp)
+	call	_preinit_array@PLT
+	leal	_fini@GOTOFF(%ebx), %eax
+	movl	%eax, (%esp)
+	call	atexit@PLT
+	leal	__fini_array_start@GOTOFF(%ebx), %eax
+	movl	%eax, (%esp)
+	leal	__fini_array_end@GOTOFF(%ebx), %eax
+	movl	%eax, 4(%esp)
+	call	_fini_array@PLT
+	call	_init
+	leal	__init_array_start@GOTOFF(%ebx), %eax
+	movl	%eax, (%esp)
+	leal	__init_array_end@GOTOFF(%ebx), %eax
+	movl	%eax, 4(%esp)
+	call	_init_array@PLT
+	movl	errno@GOT(%ebx), %eax	/* the main thread's errno */
+	movl	$0, (%eax)
+	movl	(%esi), %eax
+	movl	%eax, (%esp)
+	movl	%edi, 4(%esp)
+	movl	%ebp, 8(%esp)
+	call	main
+	movl	%eax, (%esp)
+	call	exit@PLT
+3:	jmp	3b
+	.size	_start, . - _start
+
+/* The arrays run the constructors and destructors; .init and .fini stay
+ * empty. */
+	.globl	_init
+	.type	_init, @function
+_init:	ret
+	.size	_init, . - _init
+	.globl	_fini
+	.type	_fini, @function
+_fini:	ret
+	.size	_fini, . - _fini
+
+/* QNX note type 3: the main thread's stack (1 MiB reserved), as the QNX
+ * linker writes it; without it the stack is a few kilobytes. */
+	.section .note.qnx.stack, "a", @note
+	.balign	4
+	.long	4, 8, 3
+	.asciz	"QNX"
+	.long	0, 0x100000
+
+/* The loader (see the ARM part). */
+	.section .interp, "aR", @progbits
+	.asciz	"/usr/lib/ldqnx.so.2"
+
+	.section .note.GNU-stack, "", @progbits
+#else
 	.syntax unified
 	.arm
 	.text
@@ -97,3 +183,4 @@ _fini:	bx	lr
 	.asciz	"/usr/lib/ldqnx.so.2"
 
 	.section .note.GNU-stack, "", %progbits
+#endif

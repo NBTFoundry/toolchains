@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* NBT toolchain, QNX 6.5 target: mathematics (libm). Classification macros
- * are the compiler's; long double is double on ARM. */
+ * are the compiler's; long double is double on ARM, the x87's 80 bits on
+ * x86. */
 #ifndef _NBT_QNX_MATH_H
 #define _NBT_QNX_MATH_H
 

@@ -45,6 +45,12 @@ Built by NBTFoundry from LLVM and picolibc sources; not an LLVM release.
     statically (no iostreams or locales: QNX 6.5 has no `locale_t`).
   - `target.mk`: the compile and link flags (`NBT_QNX_CXXFLAGS`,
     `NBT_QNX_LDFLAGS`, `NBT_QNX_LDLIBS`; set `NBT_QNX` to this directory).
+- `i686-nbt/qnx/`: the same for the original NBT (i386 ABI: signed `char`,
+  unsigned `wchar_t`, 4-byte stack alignment; loaded at 0x08048000). Its link
+  stubs follow the original NBT's libraries where we have them (`libc`,
+  `libm`, `libsocket`, `libusbdi`, `libscreen`, `libEGL`, `libGLESv2`, `libz`,
+  `libcrypto`), NBT Evo's for the others. Exceptions use the program's DWARF
+  tables: `NBT_QNX_LDFLAGS` adds `lib/eh-frame.ld`, which names them.
 - `share/licenses/`: the licences of everything above.
 
 ## Alignment checks

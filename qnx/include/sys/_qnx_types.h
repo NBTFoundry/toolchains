@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* NBT toolchain, QNX 6.5 target: the base types every other header builds on
- * (internal; include the standard headers instead). QNX 6.5 on ARMv7: ILP32,
- * 32-bit time_t and off_t, 64-bit long long aligned to 8. */
+ * (internal; include the standard headers instead). QNX 6.5 on ARMv7 and on
+ * x86 (the original NBT): ILP32, 32-bit time_t and off_t, the 64-bit types
+ * aligned to 8 (on x86 too, where a plain long long member is aligned to 4),
+ * wchar_t unsigned. */
 #ifndef _NBT_QNX_SYS__QNX_TYPES_H
 #define _NBT_QNX_SYS__QNX_TYPES_H
 
@@ -25,7 +27,11 @@
 #ifndef __QNX__
 #define __QNX__ 1
 #endif
-#ifndef __ARM__
+#if defined(__i386__)
+#ifndef __X86__
+#define __X86__ 1
+#endif
+#elif !defined(__ARM__)
 #define __ARM__ 1
 #endif
 #ifndef __LITTLEENDIAN__
@@ -38,8 +44,8 @@ typedef short _Int16t;
 typedef unsigned short _Uint16t;
 typedef int _Int32t;
 typedef unsigned int _Uint32t;
-typedef long long _Int64t;
-typedef unsigned long long _Uint64t;
+typedef long long _Int64t __attribute__((__aligned__(8)));
+typedef unsigned long long _Uint64t __attribute__((__aligned__(8)));
 typedef int _Intptrt;
 typedef unsigned int _Uintptrt;
 typedef unsigned int _Sizet;
