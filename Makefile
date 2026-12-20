@@ -18,6 +18,7 @@ endif
 
 LLVM := $(OUT)/llvm-$(HOST)
 RUNTIME := $(OUT)/runtime
+RUNTIME_X86 := $(OUT)/runtime-x86
 TOOLCHAIN := $(OUT)/dist/$(HOST)/nbt-toolchain-$(VERSION)
 LIBC_HEADERS := $(shell find libc/include -name '*.h')
 
@@ -31,16 +32,20 @@ $(LLVM)/bin/clang: cmake/llvm.cmake scripts/build-llvm.sh
 
 QNX_FILES := $(shell find qnx -type f)
 
-runtime: $(RUNTIME)/aligned/target.mk $(RUNTIME)/qnx/target.mk
+runtime: $(RUNTIME)/aligned/target.mk $(RUNTIME)/qnx/target.mk $(RUNTIME_X86)/runtime/target.mk
 $(RUNTIME)/aligned/target.mk: $(LLVM)/bin/clang scripts/build-runtime.sh $(LIBC_HEADERS)
 	$(RUN) scripts/build-runtime.sh $(LLVM)/bin $(OUT)/runtime-build $(RUNTIME)
+# The original NBT's (x86) runtime for modules and guests.
+$(RUNTIME_X86)/runtime/target.mk: $(LLVM)/bin/clang scripts/build-runtime.sh $(LIBC_HEADERS)
+	$(RUN) scripts/build-runtime.sh $(LLVM)/bin $(OUT)/runtime-build-x86 $(RUNTIME_X86) x86
 
 # The QNX 6.5 target (ordinary programs for the head unit, no QNX SDP).
 $(RUNTIME)/qnx/target.mk: $(LLVM)/bin/clang scripts/build-qnx.sh scripts/qnx-stubs.py $(QNX_FILES)
 	$(RUN) scripts/build-qnx.sh $(LLVM)/bin $(OUT)/runtime-build $(RUNTIME)
 
-package: $(RUNTIME)/aligned/target.mk $(RUNTIME)/qnx/target.mk
-	python3 scripts/package.py --host $(HOST) --llvm $(LLVM) --runtime $(RUNTIME) --out $(OUT)/dist
+package: $(RUNTIME)/aligned/target.mk $(RUNTIME)/qnx/target.mk $(RUNTIME_X86)/runtime/target.mk
+	python3 scripts/package.py --host $(HOST) --llvm $(LLVM) --runtime $(RUNTIME) --runtime-x86 $(RUNTIME_X86) \
+		--out $(OUT)/dist
 
 # The SDK's test payloads (tests/sdk, a submodule) built with the packaged tree.
 test: package

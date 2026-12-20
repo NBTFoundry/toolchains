@@ -78,7 +78,9 @@ jobs:
       - run: scripts/linux-run.sh scripts/build-runtime.sh out/llvm-linux-x86_64/bin out/runtime-build out/runtime
       # The QNX 6.5 target: headers, link stubs, crt1, libc++ for ordinary programs.
       - run: scripts/linux-run.sh scripts/build-qnx.sh out/llvm-linux-x86_64/bin out/runtime-build out/runtime
-      - run: tar -cf runtime.tar -C out runtime
+      # The original NBT's (x86) runtime for modules and guests.
+      - run: scripts/linux-run.sh scripts/build-runtime.sh out/llvm-linux-x86_64/bin out/runtime-build-x86 out/runtime-x86 x86
+      - run: tar -cf runtime.tar -C out runtime runtime-x86
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: runtime
@@ -97,7 +99,8 @@ jobs:
       - run: mkdir -p out && for t in artifacts/*/*.tar; do tar -xf "$t" -C out; done
       - run: |
           for host in linux-x86_64 macos-arm64 windows-x86_64; do
-            python3 scripts/package.py --host $host --llvm out/llvm-$host --runtime out/runtime --out out/dist
+            python3 scripts/package.py --host $host --llvm out/llvm-$host --runtime out/runtime \
+              --runtime-x86 out/runtime-x86 --out out/dist
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

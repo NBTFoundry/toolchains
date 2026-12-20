@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 # NBT toolchain
 
-Clang and LLD for building NBT application modules and guests (ARMv7-A, for
-the NBT head unit's QNX 6.5), with the runtime they link statically, and for
+Clang and LLD for building NBT application modules and guests (ARMv7-A for
+NBT Evo, i686 for the original NBT; both run QNX 6.5), with the runtime they
+link statically, and for
 building ordinary QNX 6.5 programs without the QNX SDP. It is
 used through the NBT SDK: the SDK's `make toolchain` installs the release it is
 pinned to, or set `NBT_TOOLCHAIN` to this directory. `VERSION` names the
@@ -14,7 +15,8 @@ Built by NBTFoundry from LLVM and picolibc sources; not an LLVM release.
 
 - `bin/`: `clang`, `clang++`, `ld.lld`, and `llvm-ar`, `-ranlib`, `-nm`,
   `-objcopy`, `-strip`, `-objdump`, `-readobj`, `-readelf`, `-size`,
-  `-symbolizer`, `-addr2line`, `-cxxfilt`. Their only target is ARM.
+  `-symbolizer`, `-addr2line`, `-cxxfilt`. Their targets are 32-bit ARM and
+  x86.
 - `armv7a-nbt/include/`: the NBT C library headers (threads, semaphores, the
   bridge's sockets, directories, anonymous and executable memory mappings,
   ARM CPU feature bits), implemented by the SDK's module runtime.
@@ -23,6 +25,10 @@ Built by NBTFoundry from LLVM and picolibc sources; not an LLVM release.
   runtime) and libc++, libc++abi and libunwind, built with
   strict alignment or allowing unaligned accesses. Each `target.mk` holds the
   flags code linking that runtime must be compiled with.
+- `i686-nbt/include/` and `i686-nbt/runtime/`: the same for the original
+  NBT's Intel Atom (`-march=bonnell`: up to SSSE3), one variant (x86 allows
+  unaligned accesses). Plain `char` is unsigned there too, so payloads behave
+  as on ARM. The SDK selects it with `QNX_CPU=x86`.
 - `armv7a-nbt/qnx/`: the QNX 6.5 target, for ordinary programs of the head
   unit built without the QNX SDP. A program built with it is a QNX
   executable that links the car's own shared libraries when it starts.

@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MPL-2.0
 # The toolchain's host tools (scripts/build-llvm.sh loads this as CMake's
-# initial cache): clang and lld for ARM only, and the binary utilities NBT
+# initial cache): clang and lld for 32-bit ARM and x86, and the binary utilities NBT
 # builds use. No optional host library is linked, so the tools need nothing
 # installed beside them.
 
 set(CMAKE_BUILD_TYPE Release CACHE STRING "")
 set(LLVM_ENABLE_PROJECTS "clang;lld" CACHE STRING "")
-set(LLVM_TARGETS_TO_BUILD ARM CACHE STRING "")
+set(LLVM_TARGETS_TO_BUILD "ARM;X86" CACHE STRING "")
 set(LLVM_DEFAULT_TARGET_TRIPLE armv7a-none-eabi CACHE STRING "")
 set(LLVM_ENABLE_ASSERTIONS OFF CACHE BOOL "")
 set(LLVM_PARALLEL_LINK_JOBS 4 CACHE STRING "")

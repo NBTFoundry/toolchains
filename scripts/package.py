@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: MPL-2.0
 """Assemble the NBT toolchain for one host and archive it.
 
-  package.py --host HOST --llvm DIR --runtime DIR --out DIR
+  package.py --host HOST --llvm DIR --runtime DIR --runtime-x86 DIR --out DIR
 
 HOST is one of HOSTS. --llvm is scripts/build-llvm.sh's install directory
-built on that host, --runtime scripts/build-runtime.sh's output (the same for
-every host). Writes OUT/nbt-toolchain-VERSION/ and its archive (.zip for
+built on that host, --runtime scripts/build-runtime.sh's (and
+build-qnx.sh's) output for ARM, the toolchain's armv7a-nbt, and --runtime-x86
+its output for x86, i686-nbt (both the same for every host). Writes OUT/nbt-toolchain-VERSION/ and its archive (.zip for
 Windows, .tar.xz otherwise) with a .sha256 beside it. Archives are
 reproducible: sorted entries, the commit's time, no owners.
 """
@@ -92,13 +93,14 @@ def copy_tools(src_bin, dst_bin):
         sys.exit("%s lacks %s" % (src_bin, ", ".join(sorted(missing))))
 
 
-def assemble(host, llvm, runtime, top):
+def assemble(host, llvm, runtime, runtime_x86, top):
     if os.path.exists(top):
         shutil.rmtree(top)
     copy_tools(os.path.join(llvm, "bin"), os.path.join(top, "bin"))
     shutil.copytree(os.path.join(llvm, "lib", "clang"), os.path.join(top, "lib", "clang"),
                     symlinks=True)
     shutil.copytree(runtime, os.path.join(top, "armv7a-nbt"), symlinks=True)
+    shutil.copytree(runtime_x86, os.path.join(top, "i686-nbt"), symlinks=True)
     for src_root, name, rel in LICENSES:
         dst = os.path.join(top, "share", "licenses", name, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -178,11 +180,12 @@ def main():
     parser.add_argument("--host", required=True, choices=HOSTS)
     parser.add_argument("--llvm", required=True)
     parser.add_argument("--runtime", required=True)
+    parser.add_argument("--runtime-x86", required=True)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     name = "nbt-toolchain-" + version()
     top = os.path.join(os.path.abspath(args.out), args.host, name)
-    assemble(args.host, args.llvm, args.runtime, top)
+    assemble(args.host, args.llvm, args.runtime, args.runtime_x86, top)
     mtime = int(git("log", "-1", "--format=%ct"))
     ext = ".zip" if args.host.startswith("windows") else ".tar.xz"
     archive = os.path.join(os.path.abspath(args.out), "%s-%s%s" % (name, args.host, ext))

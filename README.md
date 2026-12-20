@@ -2,8 +2,9 @@
 # NBT toolchains
 
 The compiler for NBT applications built without the QNX SDP (the SDK's
-`docs/native-apps.md`): Clang and LLD 17.0.6 for ARM only, and the runtime
-every module and guest links statically (picolibc, compiler-rt, libc++). One
+`docs/native-apps.md`): Clang and LLD 17.0.6 for 32-bit ARM and x86, and the
+runtime every module and guest links statically (picolibc, compiler-rt,
+libc++), for NBT Evo (ARMv7-A) and the original NBT (Intel Atom, i686). One
 release per version, for Linux x86-64, macOS arm64 and Windows x86-64. What a
 release contains, and its licences: [docs/usage.md](docs/usage.md), which
 ships in every archive as its README.
@@ -28,9 +29,9 @@ trademark of BlackBerry Limited; BMW and NBT are trademarks of BMW AG.
   (`module/runtime/`) implements them; libc++ is built against them, which is
   why they live here.
 - `scripts/build-llvm.sh`: the host tools, on the host they are for.
-- `scripts/build-runtime.sh`: the target runtime, once for every host, in two
-  variants (strict alignment and unaligned accesses), each with the
-  `target.mk` the SDK compiles with.
+- `scripts/build-runtime.sh`: the target runtime, once for every host: for
+  ARM in two variants (strict alignment and unaligned accesses), for x86
+  (`x86`) in one, each with the `target.mk` the SDK compiles with.
 - `qnx/`: the QNX 6.5 target. `include/` the headers (the car's C library
   and QNX interfaces), `crt/crt1.S` the program entry, `stubs/*.syms` the
   symbols the car's shared libraries export (names and sizes, for link
