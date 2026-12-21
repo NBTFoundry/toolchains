@@ -4,7 +4,8 @@
  * the compiler, __clear_cache. The SDK's module runtime implements them over
  * the host ABI (sdk/module/runtime/mman.c). There are no file mappings: mmap
  * with a descriptor fails with ENODEV, MAP_FIXED with EINVAL, and an address
- * hint is ignored. */
+ * hint is ignored. msync has no file to write back: it checks its arguments
+ * and succeeds. */
 #ifndef NBT_MODULE_SYS_MMAN_H
 #define NBT_MODULE_SYS_MMAN_H
 
@@ -27,9 +28,14 @@ extern "C" {
 
 #define MAP_FAILED ((void*)-1)
 
+#define MS_ASYNC 0x1
+#define MS_INVALIDATE 0x2
+#define MS_SYNC 0x4
+
 void* mmap(void* addr, size_t len, int prot, int flags, int fd, off_t offset);
 int munmap(void* addr, size_t len);
 int mprotect(void* addr, size_t len, int prot);
+int msync(void* addr, size_t len, int flags);
 
 #ifdef __cplusplus
 }
