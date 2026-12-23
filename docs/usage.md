@@ -56,7 +56,7 @@ Built by NBTFoundry from LLVM and picolibc sources; not an LLVM release.
   libraries of the EntryNav2 (Linux 3.12, glibc 2.15, hard-float calls). They
   link the unit's own shared libraries when they start.
   - `include/`: glibc 2.15's headers and Linux user-space headers (from Ubuntu
-    12.04's packages), and OpenSSL 1.0.1l's.
+    12.04's packages), zlib 1.2.8's and OpenSSL 1.0.1l's.
   - `lib/`: `crt1.o` (programs), `crtS.o` (shared libraries); link stubs of
     the unit's libraries (C library, `libGLESv2`, `libEGL`, `libasound`,
     `libwayland-client`, `libwayland-ivi-client`, `libilm*`, `libvmostclient`,
@@ -94,6 +94,7 @@ and stores in handwritten assembly.
   `eglibc` 2.15-0ubuntu20.2). The Linux headers: GPL-2.0 with the system-call
   note, which leaves programs that use them alone (source: Ubuntu's `linux`
   3.8.0-35.50). A program built with them contains no code under either.
+- zlib's headers: the zlib licence (in `zlib.h`; from Ubuntu's `zlib` 1.2.8).
 - OpenSSL's headers: the OpenSSL and SSLeay licences
   (`share/licenses/openssl/`).
 

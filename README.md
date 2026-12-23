@@ -49,7 +49,7 @@ trademark of BlackBerry Limited; BMW and NBT are trademarks of BMW AG.
   exports (names, versions and sizes), `libc/` what glibc 2.15 leaves to
   static linking.
 - `scripts/build-linux.sh`: the Linux target; `scripts/linux-headers.sh`
-  fetches glibc's and the kernel's headers (pinned by hash).
+  fetches glibc's, the kernel's and zlib's headers (pinned by hash).
 - `scripts/qnx-stubs.py`: builds the link stubs of both targets; `extract` rewrites the
   lists from copies of the car's libraries.
 - `scripts/check-qnx-abi.py` (`make check-qnx-abi QNX_ENV=...`): for

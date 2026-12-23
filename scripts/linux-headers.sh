@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MPL-2.0
 # The C library and kernel headers of the Linux target, into <out-dir>:
 # glibc 2.15 (the unit's version) for ARM hard-float, and Linux user-space
-# headers. They come from Ubuntu 12.04's packages, checked against the hashes
-# below: glibc's are LGPL-2.1-or-later, the kernel's GPL-2.0 with the
+# headers and zlib's. They come from Ubuntu's packages, checked against the
+# hashes below: glibc's are LGPL-2.1-or-later, the kernel's GPL-2.0 with the
 # system-call note, and neither puts code under those licences into a program.
 #
 #   scripts/linux-headers.sh <download-dir> <out-dir>
@@ -46,5 +46,8 @@ fetch pool/main/e/eglibc/libc6-dev_2.15-0ubuntu20.2_armhf.deb \
     6330e4cc60d0a2334a7cb1f3a60810d6e5d5e03e6ad8014034aa21a91f06ff74
 fetch pool/main/l/linux/linux-libc-dev_3.8.0-35.50_armhf.deb \
     d760344c40dfbef68e0c7d2dcf5904d9cc3b44548b6db962c33c62d3ed9a0e2f
+# The unit's zlib is 1.2.8 (zlib licence); this is Ubuntu 16.04's.
+fetch pool/main/z/zlib/zlib1g-dev_1.2.8.dfsg-2ubuntu4_armhf.deb \
+    9fd66af96274b18e1a4e492de2d30bc88b612c8b93e1d232bc58f996def5b2a3
 cp -R "$OUT/arm-linux-gnueabihf/." "$OUT/"
 rm -rf "$OUT/arm-linux-gnueabihf"
