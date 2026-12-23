@@ -1,0 +1,7 @@
+# libilmCommon.so.1.2.0: exported symbols (names and sizes), for link stubs
+O gIlmCommonPlatformFunc 16
+F ilm_destroy
+F ilm_init
+F ilm_initWithNativedisplay
+F ilm_isInitialized
+F init_ilmCommonPlatformTable

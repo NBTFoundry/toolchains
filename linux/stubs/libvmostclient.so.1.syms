@@ -1,0 +1,56 @@
+# libvmostclient.so.1: exported symbols (names and sizes), for link stubs
+F connectToServer
+O connected 4
+O dataEmissionMutex 40
+O dataReceptionMutex 40
+F disconnectFromServer
+O dltClientMessageInputContext 20
+O dltClientMessageOutputContext 20
+O dltMainLogContext 20
+O gMainContext 4
+O gUserData 4
+O gVmostEventCb 4
+O gVmostEventCbExt 4
+O mostMsgReceivedClientCb 4
+F pauseMainLoop
+F restartMainLoop
+O sMpr 1
+O sNetworkState 4
+O sOwnAddr 2
+F sendMostMsg
+F sendVmostIoctl
+O uds_socket_path 4
+F vmostConnect
+O vmostDaemonAddress 2
+F vmostDebugFilterOpen
+F vmostDisconnect
+F vmostFblockDeregister
+F vmostFblockRegister
+F vmostFblockShadowDeregister
+F vmostFblockShadowRegister
+F vmostFileDescriptorGet
+F vmostGetNetworkMasterConfigurationStatus
+F vmostGetRegisteredFblockShadows
+F vmostGetRegisteredFblocks
+F vmostIoctl
+F vmostIsFblockRegistered
+F vmostIsFblockShadowRegistered
+F vmostMPRGet
+F vmostMostMsgSend
+F vmostMostPacketizerFlush
+F vmostOwnAddrGet
+F vmostProcessMessages
+F vmostRegisterToEvents
+F vmostRegisterToEventsExt
+F vmostSetGMainContext
+F vmostSetSocketPath
+F vmostSockAvailableBytes
+F vmostSockStreamBufferSizeSet
+F vmostSockStreamDataDemarshalBlocking
+F vmostSockStreamDataMarshal
+F vmostSockStreamDataMarshalBlocking
+F vmostSockStreamRead
+F vmostSockStreamReadAvailableBytes
+F vmostSockStreamSendData
+F vmostSockStreamSetNonBlocking
+F vmostSockStreamWrite

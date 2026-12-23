@@ -32,7 +32,9 @@ $(LLVM)/bin/clang: cmake/llvm.cmake scripts/build-llvm.sh
 
 QNX_FILES := $(shell find qnx -type f)
 
-RUNTIMES := $(RUNTIME)/aligned/target.mk $(RUNTIME)/qnx/target.mk $(RUNTIME_X86)/runtime/target.mk \
+LINUX_FILES := $(shell find linux -type f)
+
+RUNTIMES := $(RUNTIME)/aligned/target.mk $(RUNTIME)/qnx/target.mk $(RUNTIME)/linux/target.mk $(RUNTIME_X86)/runtime/target.mk \
 	$(RUNTIME_X86)/qnx/target.mk
 runtime: $(RUNTIMES)
 $(RUNTIME)/aligned/target.mk: $(LLVM)/bin/clang scripts/build-runtime.sh $(LIBC_HEADERS)
@@ -47,6 +49,10 @@ $(RUNTIME)/qnx/target.mk: $(LLVM)/bin/clang scripts/build-qnx.sh scripts/qnx-stu
 $(RUNTIME_X86)/qnx/target.mk: $(LLVM)/bin/clang scripts/build-qnx.sh scripts/qnx-stubs.py $(QNX_FILES)
 	$(RUN) scripts/build-qnx.sh $(LLVM)/bin $(OUT)/runtime-build-x86 $(RUNTIME_X86) x86
 
+# The Linux target (ordinary programs for the EntryNav2). Its header packages are kept in $(OUT)/dl.
+$(RUNTIME)/linux/target.mk: $(LLVM)/bin/clang scripts/build-linux.sh scripts/linux-headers.sh scripts/qnx-stubs.py $(LINUX_FILES)
+	$(RUN) scripts/build-linux.sh $(LLVM)/bin $(OUT)/runtime-build $(RUNTIME) $(OUT)/dl
+
 package: $(RUNTIMES)
 	python3 scripts/package.py --host $(HOST) --llvm $(LLVM) --runtime $(RUNTIME) --runtime-x86 $(RUNTIME_X86) \
 		--out $(OUT)/dist
@@ -56,6 +62,7 @@ test: package
 	scripts/test-sdk.sh $(TOOLCHAIN) tests/sdk $(OUT)/test
 	$(MAKE) -f tests/qnx/Makefile NBT_TOOLCHAIN=$(abspath $(TOOLCHAIN)) OUT=$(abspath $(OUT)/test/qnx)
 	$(MAKE) -f tests/qnx/Makefile NBT_TOOLCHAIN=$(abspath $(TOOLCHAIN)) OUT=$(abspath $(OUT)/test/qnx-x86) QNX_CPU=x86
+	$(MAKE) -f tests/linux/Makefile NBT_TOOLCHAIN=$(abspath $(TOOLCHAIN)) OUT=$(abspath $(OUT)/test/linux)
 
 # Maintainers with the QNX 6.5 SP1 SDP: the QNX target's headers against its
 # (QNX_ENV: the SDP's env.sh). Never part of a build.

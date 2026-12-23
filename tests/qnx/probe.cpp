@@ -21,6 +21,10 @@
 #include <unistd.h>
 #include <vector>
 
+#ifndef PROBE_NAME
+#define PROBE_NAME "qnx-probe"
+#endif
+
 namespace {
 
 int failures = 0;
@@ -104,6 +108,6 @@ int main(int argc, char** argv) {
     std::snprintf(buf, sizeof buf, "%d %s %.2f", 7, "x", 1.5);
     check(std::strcmp(buf, "7 x 1.50") == 0, "snprintf");
 
-    std::printf("qnx-probe: %s\n", failures == 0 ? "PASS" : "FAIL");
+    std::printf(PROBE_NAME ": %s\n", failures == 0 ? "PASS" : "FAIL");
     return failures == 0 ? 0 : 1;
 }

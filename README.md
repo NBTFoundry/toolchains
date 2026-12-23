@@ -14,6 +14,10 @@ application that must stay a native QNX program, such as a daemon that loads
 the car's own libraries), built without the QNX SDP and linked at run time
 against the car's libraries, for both units.
 
+And a Linux target: programs and shared libraries for the EntryNav2 (Linux
+3.12, glibc 2.15, ARMv7-A hard-float), linked at run time against the unit's
+libraries.
+
 Nothing here comes from QNX: the module and guest runtime only meets QNX
 through the runner, and the QNX target's headers, startup file and link stubs
 are written for this toolchain from the car's ABI (layouts, constants, symbol
@@ -40,7 +44,13 @@ trademark of BlackBerry Limited; BMW and NBT are trademarks of BMW AG.
 - `scripts/build-qnx.sh`: the QNX target (stubs, `crt1.o`, `libnbtqnx.a`,
   builtins, libc++ over `qnx/include`, OpenSSL's headers, `target.mk`); `x86`
   as fourth argument for the original NBT's.
-- `scripts/qnx-stubs.py`: builds the link stubs; `extract` rewrites the
+- `linux/`: the Linux target. `crt/` the entry of programs and shared
+  libraries, `stubs/*.syms` the symbols every firmware version of the unit
+  exports (names, versions and sizes), `libc/` what glibc 2.15 leaves to
+  static linking.
+- `scripts/build-linux.sh`: the Linux target; `scripts/linux-headers.sh`
+  fetches glibc's and the kernel's headers (pinned by hash).
+- `scripts/qnx-stubs.py`: builds the link stubs of both targets; `extract` rewrites the
   lists from copies of the car's libraries.
 - `scripts/check-qnx-abi.py` (`make check-qnx-abi QNX_ENV=...`): for
   maintainers with the QNX 6.5 SP1 SDP, compares every layout, constant and
@@ -49,6 +59,8 @@ trademark of BlackBerry Limited; BMW and NBT are trademarks of BMW AG.
 - `tests/qnx/`: a C++ probe (exceptions, threads, the C library), for ARM or
   x86 (`QNX_CPU=x86`); run it in the SDK's QNX 6.5 VM
   (`tools/qnx65-vm/run.sh`) or on the car.
+- `tests/linux/`: the same probe for Linux, and a library loaded and unloaded
+  as iDrive does with a plugin; run them on the unit or in its emulator.
 - `scripts/package.py`: one host's archive, reproducibly.
 - `scripts/test-sdk.sh`: builds the SDK's test payloads with a packaged
   toolchain (`tests/sdk`, a submodule pinned to an SDK commit).

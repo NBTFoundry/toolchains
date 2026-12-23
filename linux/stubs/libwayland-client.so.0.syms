@@ -1,0 +1,74 @@
+# libwayland-client.so.0: exported symbols (names and sizes), for link stubs
+F wl_array_add
+F wl_array_copy
+F wl_array_init
+F wl_array_release
+O wl_buffer_interface 24
+O wl_callback_interface 24
+O wl_compositor_interface 24
+O wl_data_device_interface 24
+O wl_data_device_manager_interface 24
+O wl_data_offer_interface 24
+O wl_data_source_interface 24
+F wl_display_cancel_read
+F wl_display_connect
+F wl_display_connect_to_fd
+F wl_display_create_queue
+F wl_display_disconnect
+F wl_display_dispatch
+F wl_display_dispatch_pending
+F wl_display_dispatch_queue
+F wl_display_dispatch_queue_pending
+F wl_display_flush
+F wl_display_get_error
+F wl_display_get_fd
+O wl_display_interface 24
+F wl_display_prepare_read
+F wl_display_prepare_read_queue
+F wl_display_read_events
+F wl_display_roundtrip
+F wl_event_queue_destroy
+O wl_keyboard_interface 24
+F wl_list_empty
+F wl_list_init
+F wl_list_insert
+F wl_list_insert_list
+F wl_list_length
+F wl_list_remove
+F wl_log_set_handler_client
+F wl_map_for_each
+F wl_map_init
+F wl_map_insert_at
+F wl_map_insert_new
+F wl_map_lookup
+F wl_map_lookup_flags
+F wl_map_release
+F wl_map_remove
+F wl_map_reserve_new
+O wl_output_interface 24
+O wl_pointer_interface 24
+F wl_proxy_add_dispatcher
+F wl_proxy_add_listener
+F wl_proxy_create
+F wl_proxy_destroy
+F wl_proxy_get_class
+F wl_proxy_get_id
+F wl_proxy_get_listener
+F wl_proxy_get_user_data
+F wl_proxy_marshal
+F wl_proxy_marshal_array
+F wl_proxy_marshal_array_constructor
+F wl_proxy_marshal_constructor
+F wl_proxy_set_queue
+F wl_proxy_set_user_data
+O wl_region_interface 24
+O wl_registry_interface 24
+O wl_seat_interface 24
+O wl_shell_interface 24
+O wl_shell_surface_interface 24
+O wl_shm_interface 24
+O wl_shm_pool_interface 24
+O wl_subcompositor_interface 24
+O wl_subsurface_interface 24
+O wl_surface_interface 24
+O wl_touch_interface 24

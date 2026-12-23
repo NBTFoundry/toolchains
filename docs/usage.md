@@ -4,7 +4,8 @@
 Clang and LLD for building NBT application modules and guests (ARMv7-A for
 NBT Evo, i686 for the original NBT; both run QNX 6.5), with the runtime they
 link statically, and for
-building ordinary QNX 6.5 programs without the QNX SDP. It is
+building ordinary QNX 6.5 programs without the QNX SDP, and ordinary programs
+for the EntryNav2 (Linux, ARMv7-A). It is
 used through the NBT SDK: the SDK's `make toolchain` installs the release it is
 pinned to, or set `NBT_TOOLCHAIN` to this directory. `VERSION` names the
 release, the host and the sources it was built from.
@@ -51,6 +52,24 @@ Built by NBTFoundry from LLVM and picolibc sources; not an LLVM release.
   `libm`, `libsocket`, `libusbdi`, `libscreen`, `libEGL`, `libGLESv2`, `libz`,
   `libcrypto`), NBT Evo's for the others. Exceptions use the program's DWARF
   tables: `NBT_QNX_LDFLAGS` adds `lib/eh-frame.ld`, which names them.
+- `armv7a-nbt/linux/`: the Linux target, for ordinary programs and shared
+  libraries of the EntryNav2 (Linux 3.12, glibc 2.15, hard-float calls). They
+  link the unit's own shared libraries when they start.
+  - `include/`: glibc 2.15's headers and Linux user-space headers (from Ubuntu
+    12.04's packages), and OpenSSL 1.0.1l's.
+  - `lib/`: `crt1.o` (programs), `crtS.o` (shared libraries); link stubs of
+    the unit's libraries (C library, `libGLESv2`, `libEGL`, `libasound`,
+    `libwayland-client`, `libwayland-ivi-client`, `libilm*`, `libvmostclient`,
+    `libz`, `libssl`, `libcrypto`): names and versions only, no code;
+    `libnbtlinux.a` (what glibc leaves to static linking, such as `stat`);
+    compiler-rt builtins.
+  - `cxx/`: libc++, libc++abi and libunwind, with exceptions, linked
+    statically (no iostreams or locales, as the QNX target).
+  - `target.mk`: `NBT_LINUX_CXXFLAGS`, `NBT_LINUX_LDFLAGS` (programs) or
+    `NBT_LINUX_SOFLAGS` (shared libraries), `NBT_LINUX_LDLIBS`; set
+    `NBT_LINUX` to this directory. Put `crt1.o` or `crtS.o` first, as these
+    flags do: the unit's loader reads the calling convention from the first
+    object's attributes.
 - `share/licenses/`: the licences of everything above.
 
 ## Alignment checks
@@ -70,7 +89,11 @@ and stores in handwritten assembly.
 - picolibc: BSD-style licences (`share/licenses/picolibc/`). Every payload
   contains picolibc: ship these notices with it.
 - The NBT C library headers, the QNX target's headers, `crt1.o`, the link
-  stubs and `libnbtqnx.a`: MPL-2.0 (`share/licenses/nbt-toolchain/`).
+  stubs, `libnbtqnx.a`, `libnbtlinux.a`: MPL-2.0 (`share/licenses/nbt-toolchain/`).
+- glibc's headers: LGPL-2.1-or-later (each file says so; source: Ubuntu's
+  `eglibc` 2.15-0ubuntu20.2). The Linux headers: GPL-2.0 with the system-call
+  note, which leaves programs that use them alone (source: Ubuntu's `linux`
+  3.8.0-35.50). A program built with them contains no code under either.
 - OpenSSL's headers: the OpenSSL and SSLeay licences
   (`share/licenses/openssl/`).
 

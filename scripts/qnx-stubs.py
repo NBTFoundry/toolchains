@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""Link stubs of the head unit's shared libraries, for the QNX 6.5 target.
+"""Link stubs of the head unit's shared libraries, for the QNX 6.5 and Linux targets.
 
 A program built for the car links against these stubs: each has the real
 library's SONAME and exports its symbols, but holds no code, so the program
 records what it needs and the car's own library provides it at run time.
 
-  qnx-stubs.py build --lists qnx/stubs --llvm-bin BIN --out DIR [--cpu arm|x86]
+  qnx-stubs.py build --lists qnx/stubs --llvm-bin BIN --out DIR [--cpu arm|x86|linux]
       writes DIR/lib<name>.so for every qnx/stubs/<soname>.syms; with
       several --lists, a later directory's list replaces an earlier one's
       (qnx/stubs-x86: the original NBT's libraries, where they differ)
 
   qnx-stubs.py extract --readelf llvm-readelf --out qnx/stubs LIB...
       (maintainers, with copies of the car's libraries) rewrites the lists:
-      one line per exported symbol, "F name" for code, "O name size" for data.
+      one line per exported symbol, "F name" for code, "O name size" for data,
+      "T name size" for thread-local data (Linux). A library whose symbols have
+      versions (Linux) keeps the default one: "F name@@GLIBC_2.4". The same
+      library given more than once, from several firmware versions, keeps what
+      all of them export.
 
 The lists hold names and sizes only, never anything of the libraries.
 """
@@ -39,28 +43,50 @@ RUNTIME_OWN = re.compile(r"^(_Unwind_|__gnu_|__aeabi_unwind_cpp_pr|__gxx_persona
                          r"__deregister_frame|_ZSt|_ZN10__cxxabiv|_ZNSt|__cxa_(?!atexit$|finalize$))")
 
 
+# Marks the linker leaves in every library.
+LINKER_OWN = {"_end", "_edata", "_init", "_fini", "__end__", "_bss_end__", "__bss_end__", "__bss_start",
+              "__bss_start__"}
+
+
+def exports(readelf, lib):
+    """The library's exported symbols, as lines of its list."""
+    dyn = subprocess.run([readelf, "--dyn-syms", "-W", str(lib)], check=True,
+                         capture_output=True, text=True).stdout
+    lines = set()
+    for row in dyn.splitlines():
+        f = row.split()
+        # Num: Value Size Type Bind Vis Ndx Name
+        if len(f) < 8 or not f[0].endswith(":") or f[6] == "UND":
+            continue
+        name, _, version = f[7].partition("@")
+        if f[4] not in ("GLOBAL", "WEAK") or not name or RUNTIME_OWN.match(name):
+            continue
+        # An old version kept for old programs ("name@V"): new ones never link it.
+        if version and not version.startswith("@") or version == "@GLIBC_PRIVATE":
+            continue
+        if name in LINKER_OWN:
+            continue
+        name += "@" + version if version else ""
+        if f[3] in ("FUNC", "IFUNC"):
+            lines.add(f"F {name}")
+        elif f[3] == "TLS":
+            lines.add(f"T {name} {int(f[2], 0)}")
+        elif f[3] in ("OBJECT", "COMMON") and f[6] != "ABS":
+            lines.add(f"O {name} {int(f[2], 0)}")
+        elif f[3] == "NOTYPE" and f[6] != "ABS":
+            lines.add(f"F {name}")
+    return lines
+
+
 def extract(args):
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
+    lists = {}
     for lib in args.libs:
         soname = soname_of(args.readelf, lib)
-        dyn = subprocess.run([args.readelf, "--dyn-syms", "-W", str(lib)], check=True,
-                             capture_output=True, text=True).stdout
-        lines = set()
-        for row in dyn.splitlines():
-            f = row.split()
-            # Num: Value Size Type Bind Vis Ndx Name
-            if len(f) < 8 or not f[0].endswith(":") or f[6] == "UND":
-                continue
-            name = f[7].split("@")[0]
-            if f[4] not in ("GLOBAL", "WEAK") or not name or RUNTIME_OWN.match(name):
-                continue
-            if f[3] == "FUNC":
-                lines.add(f"F {name}")
-            elif f[3] in ("OBJECT", "TLS", "COMMON"):
-                lines.add(f"O {name} {int(f[2], 0)}")
-            elif f[3] == "NOTYPE" and f[6] != "ABS":
-                lines.add(f"F {name}")
+        lines = exports(args.readelf, lib)
+        lists[soname] = lists.get(soname, lines) & lines
+    for soname, lines in lists.items():
         path = out_dir / f"{soname}.syms"
         path.write_text(f"# {soname}: exported symbols (names and sizes), for link stubs\n"
                         + "\n".join(sorted(lines, key=lambda s: s.split()[1])) + "\n")
@@ -69,6 +95,8 @@ def extract(args):
 
 def link_name(soname):
     """libc.so.3 -> libc.so, liba2i_client.so -> liba2i_client.so."""
+    if soname.startswith("ld-linux"):
+        return "libld-linux.so"
     m = re.match(r"(lib[^.]+(?:\.[^.0-9][^.]*)*\.so)", soname)
     return m.group(1) if m else soname
 
@@ -78,6 +106,7 @@ def link_name(soname):
 CPUS = {
     "arm": ([".syntax unified", ".arm", ".text"], "bx lr", "%", "armv7a-none-eabi"),
     "x86": ([".text"], "ret", "@", "i686-none-elf"),
+    "linux": ([".syntax unified", ".arm", ".text"], "bx lr", "%", "armv7-linux-gnueabihf"),
 }
 
 
@@ -93,12 +122,21 @@ def build(args):
     for soname, syms in sorted(lists.items()):
         asm = list(preamble)
         data = [".data"]
+        tls = ['.section .tdata,"awT",%progbits']
+        versions = set()
         for line in syms.read_text().splitlines():
             if not line or line.startswith("#"):
                 continue
             f = line.split()
+            f[1], _, version = f[1].partition("@@")
+            if version:
+                versions.add(version)
+                asm += [f".symver {f[1]}, {f[1]}@@@{version}"]
             if f[0] == "F":
                 asm += [f".globl {f[1]}", f".type {f[1]}, {t}function", f"{f[1]}:", body]
+            elif f[0] == "T":
+                tls += [f".globl {f[1]}", f".type {f[1]}, {t}tls_object", f".size {f[1]}, {f[2]}",
+                        ".balign 4", f"{f[1]}:", f".zero {f[2]}"]
             else:
                 size = max(int(f[2]), 1)
                 data += [f".globl {f[1]}", f".type {f[1]}, {t}object", f".size {f[1]}, {size}",
@@ -106,12 +144,16 @@ def build(args):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "stub.s"
             obj = Path(tmp) / "stub.o"
-            src.write_text("\n".join(asm + data) + "\n")
+            src.write_text("\n".join(asm + data + (tls if len(tls) > 1 else [])) + "\n")
             subprocess.run([str(bin_dir / "clang"), f"--target={triple}", "-c", str(src), "-o", str(obj)],
                            check=True)
             target = out_dir / link_name(soname)
+            script = []
+            if versions:
+                script = [f"--version-script={Path(tmp) / 'versions'}"]
+                (Path(tmp) / "versions").write_text("".join(f"{v} {{}};\n" for v in sorted(versions)))
             subprocess.run([str(bin_dir / "ld.lld"), "-shared", "--hash-style=both", "-soname", soname,
-                            "-o", str(target), str(obj)], check=True)
+                            *script, "-o", str(target), str(obj)], check=True)
         print(f"{target} ({soname})")
 
 

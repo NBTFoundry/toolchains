@@ -1,0 +1,10 @@
+# libdl.so.2: exported symbols (names and sizes), for link stubs
+F dladdr1@@GLIBC_2.4
+F dladdr@@GLIBC_2.4
+F dlclose@@GLIBC_2.4
+F dlerror@@GLIBC_2.4
+F dlinfo@@GLIBC_2.4
+F dlmopen@@GLIBC_2.4
+F dlopen@@GLIBC_2.4
+F dlsym@@GLIBC_2.4
+F dlvsym@@GLIBC_2.4

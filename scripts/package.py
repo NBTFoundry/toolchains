@@ -6,7 +6,7 @@
 
 HOST is one of HOSTS. --llvm is scripts/build-llvm.sh's install directory
 built on that host, --runtime scripts/build-runtime.sh's (and
-build-qnx.sh's) output for ARM, the toolchain's armv7a-nbt, and --runtime-x86
+build-qnx.sh's and build-linux.sh's) output for ARM, the toolchain's armv7a-nbt, and --runtime-x86
 its output for x86, i686-nbt (both the same for every host). Writes OUT/nbt-toolchain-VERSION/ and its archive (.zip for
 Windows, .tar.xz otherwise) with a .sha256 beside it. Archives are
 reproducible: sorted entries, the commit's time, no owners.

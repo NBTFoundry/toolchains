@@ -1,0 +1,4 @@
+# libwayland-ivi-client.so.0: exported symbols (names and sizes), for link stubs
+O wl_ivi_interface 24
+F wl_ivi_pack_surface_id
+F wl_ivi_unpack_surface_id

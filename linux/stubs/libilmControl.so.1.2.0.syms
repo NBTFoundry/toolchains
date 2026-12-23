@@ -1,0 +1,66 @@
+# libilmControl.so.1.2.0: exported symbols (names and sizes), for link stubs
+F ilmControl_destroy
+F ilmControl_init
+F ilmControl_sync
+F ilm_GetKeyboardFocusSurfaceId
+F ilm_GetOptimizationMode
+F ilm_SetKeyboardFocusOn
+F ilm_SetOptimizationMode
+F ilm_commitChanges
+F ilm_displaySetRenderOrder
+F ilm_getLayerIDs
+F ilm_getLayerIDsOnScreen
+F ilm_getNativeHandle
+F ilm_getNumberOfHardwareLayers
+F ilm_getPropertiesOfLayer
+F ilm_getPropertiesOfScreen
+F ilm_getPropertiesOfSurface
+F ilm_getScreenIDs
+F ilm_getSurfaceIDs
+F ilm_getSurfaceIDsOnLayer
+F ilm_layerAddNotification
+F ilm_layerAddSurface
+F ilm_layerCreateWithDimension
+F ilm_layerGetCapabilities
+F ilm_layerGetDimension
+F ilm_layerGetOpacity
+F ilm_layerGetOrientation
+F ilm_layerGetPosition
+F ilm_layerGetType
+F ilm_layerGetVisibility
+F ilm_layerRemove
+F ilm_layerRemoveNotification
+F ilm_layerRemoveSurface
+F ilm_layerSetChromaKey
+F ilm_layerSetDestinationRectangle
+F ilm_layerSetDimension
+F ilm_layerSetOpacity
+F ilm_layerSetOrientation
+F ilm_layerSetPosition
+F ilm_layerSetRenderOrder
+F ilm_layerSetSourceRectangle
+F ilm_layerSetVisibility
+F ilm_layerTypeGetCapabilities
+F ilm_surfaceAddNotification
+F ilm_surfaceGetDimension
+F ilm_surfaceGetOpacity
+F ilm_surfaceGetOrientation
+F ilm_surfaceGetPixelformat
+F ilm_surfaceGetPosition
+F ilm_surfaceGetVisibility
+F ilm_surfaceRemoveNotification
+F ilm_surfaceSetChromaKey
+F ilm_surfaceSetDestinationRectangle
+F ilm_surfaceSetDimension
+F ilm_surfaceSetOpacity
+F ilm_surfaceSetOrientation
+F ilm_surfaceSetPosition
+F ilm_surfaceSetSourceRectangle
+F ilm_surfaceSetVisibility
+F ilm_takeLayerScreenshot
+F ilm_takeScreenshot
+F ilm_takeSurfaceScreenshot
+O ivi_controller_interface 24
+O ivi_controller_layer_interface 24
+O ivi_controller_screen_interface 24
+O ivi_controller_surface_interface 24

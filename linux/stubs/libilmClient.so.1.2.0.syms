@@ -1,0 +1,14 @@
+# libilmClient.so.1.2.0: exported symbols (names and sizes), for link stubs
+O gIlmClientPlatformFunc 36
+F ilmClient_destroy
+F ilmClient_init
+F ilm_UpdateInputEventAcceptanceOn
+F ilm_getScreenResolution
+F ilm_surfaceCreate
+F ilm_surfaceInitialize
+F ilm_surfaceRemove
+F ilm_surfaceRemoveNativeContent
+F ilm_surfaceSetNativeContent
+F init_ilmClientPlatformTable
+O ivi_application_interface 24
+O ivi_surface_interface 24
