@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* The part of sockets an NBT app module sees: the manager's bridge input
- * datagrams, received through the host ABI (sdk/module/runtime/sys.c). Lifecycle
+/* The part of sockets an NBT app module sees: the manager's bridge datagrams,
+ * exchanged through the host ABI (sdk/module/runtime/sys_files.c). The SDK
  * hands out pseudo descriptors for them; no other socket exists. */
 #ifndef NBT_MODULE_SYS_SOCKET_H
 #define NBT_MODULE_SYS_SOCKET_H
@@ -21,6 +21,7 @@ typedef unsigned int socklen_t;
 #define MSG_DONTWAIT 0x80
 
 ssize_t recv(int fd, void* buf, size_t len, int flags);
+ssize_t send(int fd, const void* buf, size_t len, int flags);
 int getsockopt(int fd, int level, int name, void* value, socklen_t* len);
 
 #ifdef __cplusplus
