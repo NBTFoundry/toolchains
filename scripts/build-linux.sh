@@ -116,9 +116,10 @@ NBT_LINUX_CXXFLAGS = \$(NBT_LINUX_ARCH) \$(NBT_LINUX_CODEGEN) \$(NBT_LINUX_DEFS)
 	-isystem \$(NBT_LINUX)/cxx/include/c++/v1 -isystem \$(NBT_LINUX)/include
 # Position-independent programs: the kernel loads them high, clear of the
 # addresses guests use. The loader reads DT_RPATH or DT_RUNPATH.
+# crt1.o names the loader (/lib/ld-linux-armhf.so.3) in its .interp section.
 NBT_LINUX_LINK := --hash-style=both -z relro -z noexecstack --eh-frame-hdr --gc-sections --build-id --as-needed \\
 	--target2=got-rel -L\$(NBT_LINUX)/lib
-NBT_LINUX_LDFLAGS = -pie -dynamic-linker /lib/ld-linux-armhf.so.3 -e _start \$(NBT_LINUX_LINK) \$(NBT_LINUX)/lib/crt1.o
+NBT_LINUX_LDFLAGS = -pie -e _start \$(NBT_LINUX_LINK) \$(NBT_LINUX)/lib/crt1.o
 NBT_LINUX_SOFLAGS = -shared \$(NBT_LINUX_LINK) \$(NBT_LINUX)/lib/crtS.o
 NBT_LINUX_LDLIBS = \$(NBT_LINUX)/cxx/lib/libc++.a \$(NBT_LINUX)/cxx/lib/libc++abi.a \$(NBT_LINUX)/cxx/lib/libunwind.a \\
 	\$(NBT_LINUX)/lib/libnbtlinux.a -lpthread -ldl -lrt -lm -lc -lld-linux \$(NBT_LINUX)/lib/libclang_rt.builtins.a

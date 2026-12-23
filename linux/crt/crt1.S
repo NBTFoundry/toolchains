@@ -77,4 +77,10 @@ nbt_fini:
 __dso_handle:
     .word 0
     .size __dso_handle, 4
+
+@ The loader, here rather than as an argument of the linker: MSYS2 rewrites
+@ /lib/... there into a Windows path. "R" keeps it from --gc-sections.
+    .section .interp, "aR", %progbits
+    .asciz "/lib/ld-linux-armhf.so.3"
+
     .section .note.GNU-stack,"",%progbits
